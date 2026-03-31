@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Eye shape -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,10 C12,10 4,24 4,24 C4,24 12,38 24,38 C36,38 44,24 44,24 C44,24 36,10 24,10 Z" />
+    <!-- Pupil -->
+    <path
+        android:fillColor="#1565C0"
+        android:pathData="M24,18 A6,6 0 1,1 24,30 A6,6 0 1,1 24,18 Z" />
+    <!-- Highlight -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27,21 A2,2 0 1,1 27,25 A2,2 0 1,1 27,21 Z" />
+</vector>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Backgrounds -->
+    <color name="bg_dark">#0D0D1A</color>
+    <color name="bg_surface">#1A1A2E</color>
+    <color name="bg_card">#16213E</color>
+
+    <!-- Text -->
+    <color name="text_primary">#F0F0FF</color>
+    <color name="text_secondary">#B0B0CC</color>
+    <color name="text_hint">#606080</color>
+
+    <!-- Accent colors -->
+    <color name="accent_blue">#4A90E2</color>
+    <color name="accent_yellow">#FFD700</color>
+    <color name="accent_green">#50FA7B</color>
+    <color name="sos_red">#FF3B3B</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- Wheel -->
+    <color name="wheel_border">#4A90E2</color>
+    <color name="wheel_bg">#1E2A4A</color>
+</resources>
