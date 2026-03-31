@@ -3,6 +3,7 @@ package com.smartvision.app.utils
 import android.graphics.Bitmap
 import android.util.Base64
 import android.util.Log
+import com.smartvision.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -13,28 +14,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
-import com.smartvision.app.BuildConfig
 
-/**
- * Shared Gemini Vision API helper.
- *
- * KEY FIX: Uses OkHttp instead of HttpURLConnection.
- * HttpURLConnection.outputStream.write() does NOT guarantee the connection is
- * properly established before writing on all Android OEM builds. OkHttp handles
- * this correctly with proper connection pooling and retry logic.
- *
- * lastError is set on every call — activities show it when result is null
- * so the user sees the real reason (bad API key / quota / no internet / etc.)
- */
 object GeminiHelper {
 
-    private const val TAG      = "GeminiHelper"
-    const val API_KEY          = BuildConfig.GEMINI_API_KEY
-    private const val MODEL    = "gemini-2.5-flash"
+    private const val TAG   = "GeminiHelper"
+    private const val MODEL = "gemini-1.5-flash"
     private const val ENDPOINT =
         "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent"
 
-    // lastError is exposed so activities can display the real failure reason
+    // Key is read from BuildConfig, which reads from local.properties — never hardcoded
+    private val API_KEY get() = BuildConfig.GEMINI_API_KEY
+
+    /** Last error string — activities display this when result is null */
     var lastError: String = "Unknown error"
         private set
 
@@ -49,14 +40,20 @@ object GeminiHelper {
     suspend fun describeImage(
         bitmap: Bitmap,
         prompt: String,
-        maxTokens: Int = 500,
+        maxTokens: Int = 250,
         maxWidthPx: Int = 640
     ): String? = withContext(Dispatchers.IO) {
         lastError = "Unknown error"
+
+        if (API_KEY.isBlank()) {
+            lastError = "Gemini API key not set. Add GEMINI_API_KEY to local.properties."
+            Log.e(TAG, lastError)
+            return@withContext null
+        }
+
         try {
-            val b64 = bitmapToBase64(scaleBitmap(bitmap, maxWidthPx))
+            val b64      = bitmapToBase64(scaleBitmap(bitmap, maxWidthPx))
             val bodyJson = buildJson(b64, prompt, maxTokens)
-            Log.d(TAG, "POST to Gemini, body ${bodyJson.length} bytes")
 
             val request = Request.Builder()
                 .url("$ENDPOINT?key=$API_KEY")
@@ -77,16 +74,13 @@ object GeminiHelper {
             }
         } catch (e: java.net.UnknownHostException) {
             lastError = "No internet — DNS failure. Check WiFi/mobile data."
-            Log.e(TAG, lastError)
-            null
+            Log.e(TAG, lastError); null
         } catch (e: java.net.SocketTimeoutException) {
             lastError = "Request timed out. Check internet speed."
-            Log.e(TAG, lastError)
-            null
+            Log.e(TAG, lastError); null
         } catch (e: javax.net.ssl.SSLHandshakeException) {
             lastError = "SSL error: ${e.message}"
-            Log.e(TAG, lastError)
-            null
+            Log.e(TAG, lastError); null
         } catch (e: Exception) {
             lastError = "${e.javaClass.simpleName}: ${e.message}"
             Log.e(TAG, "describeImage exception: $lastError", e)
@@ -113,7 +107,7 @@ object GeminiHelper {
             })
             put("generationConfig", JSONObject().apply {
                 put("maxOutputTokens", maxTokens)
-                put("temperature", 0.5)
+                put("temperature", 0.3)
             })
         }.toString()
 

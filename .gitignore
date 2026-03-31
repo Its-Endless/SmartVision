@@ -1,26 +1,26 @@
-# Built outputs
+# ── Built outputs ────────────────────────────────────────────────
 *.apk
 *.aab
 *.ap_
 *.dex
- 
-# Build directories
+
+# ── Build directories ─────────────────────────────────────────────
 build/
 app/build/
 .gradle/
- 
-# Local config (contains your API keys — never commit this)
+
+# ── LOCAL PROPERTIES — contains your API keys, NEVER commit this ─
 local.properties
 *.keystore
 *.jks
- 
-# Android Studio files
+
+# ── Android Studio ────────────────────────────────────────────────
 *.iml
 .idea/
 *.DS_Store
 captures/
 .externalNativeBuild/
 .cxx/
- 
-# Room schema exports
+
+# ── Room schema exports ───────────────────────────────────────────
 app/schemas/

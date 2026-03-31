@@ -5,6 +5,13 @@ plugins {
     id 'androidx.navigation.safeargs.kotlin'
 }
 
+// Load local.properties for API keys — this file is never uploaded to GitHub
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+
 android {
     namespace 'com.smartvision.app'
     compileSdk 34
@@ -18,11 +25,12 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        // Google Directions API key (for GPS Navigation mode)
-        buildConfigField "String", "GOOGLE_DIRECTIONS_API_KEY", "\"YOUR_GOOGLE_DIRECTIONS_API_KEY\""
+        // Keys loaded from local.properties — never hardcoded, never on GitHub
+        buildConfigField "String", "GOOGLE_DIRECTIONS_API_KEY",
+                "\"${localProperties.getProperty('GOOGLE_DIRECTIONS_API_KEY') ?: ''}\""
 
-        // Gemini API key (for Scene Summary, Currency, Color modes)
-        buildConfigField "String", "GEMINI_API_KEY", "\"AIzaSyDCZQHD5sWC1xBWktrwB0cCllxadlk1v0E\""
+        buildConfigField "String", "GEMINI_API_KEY",
+                "\"${localProperties.getProperty('GEMINI_API_KEY') ?: ''}\""
 
         javaCompileOptions {
             annotationProcessorOptions {
@@ -97,7 +105,7 @@ dependencies {
     // Location & Maps
     implementation 'com.google.android.gms:play-services-location:21.0.1'
 
-    // Networking (for Directions API)
+    // Networking
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
     implementation 'com.squareup.okhttp3:okhttp:4.11.0'
@@ -113,13 +121,13 @@ dependencies {
     // Security (encrypted SharedPreferences)
     implementation 'androidx.security:security-crypto:1.1.0-alpha06'
 
-    // ML Kit — Face Detection (no model download needed)
+    // ML Kit — Face Detection
     implementation 'com.google.mlkit:face-detection:16.1.5'
 
-    // ML Kit — Text Recognition (no model download needed)
+    // ML Kit — Text Recognition
     implementation 'com.google.mlkit:text-recognition:16.0.0'
 
-    // ML Kit — Barcode Scanning (on-device, no model download needed)
+    // ML Kit — Barcode Scanning
     implementation 'com.google.mlkit:barcode-scanning:17.2.0'
 
     // Testing
